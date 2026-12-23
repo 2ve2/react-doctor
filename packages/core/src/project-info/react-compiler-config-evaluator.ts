@@ -1497,7 +1497,9 @@ const hasReactCompilerConfigInSentryWrapperArgument = (
   moduleSpecifier: string,
   exportName: string,
 ): boolean => {
-  if (moduleSpecifier !== "@sentry/nextjs" || exportName !== "withSentryConfig") return false;
+  const isSentryNextjsModule =
+    moduleSpecifier === "@sentry/nextjs" || moduleSpecifier === "@sentry/nextjs/config";
+  if (!isSentryNextjsModule || exportName !== "withSentryConfig") return false;
   const [configArgument] = callExpression.arguments;
   return Boolean(configArgument && analyzeConfigNode(configArgument, analysis, false));
 };

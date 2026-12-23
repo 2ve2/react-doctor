@@ -2727,6 +2727,13 @@ describe("discoverProject", () => {
       expected: true,
     },
     {
+      name: "config-subpath-import",
+      config:
+        "import { withSentryConfig } from '@sentry/nextjs/config'; const nextConfig = { reactCompiler: true }; export default withSentryConfig(nextConfig, { org: 'x' });",
+      helper: null,
+      expected: true,
+    },
+    {
       name: "local-wrapper",
       config:
         "import { wrap } from './wrapper'; const nextConfig = { reactCompiler: true }; export default wrap(nextConfig);",
@@ -2759,11 +2766,15 @@ describe("discoverProject", () => {
         JSON.stringify({
           name: "@sentry/nextjs",
           type: "module",
-          exports: "./index.js",
+          exports: { ".": "./index.js", "./config": "./config.js" },
         }),
       );
       fs.writeFileSync(
         path.join(wrapperDirectory, "index.js"),
+        "export const withSentryConfig = (_config, _options) => ({ sentry: true });\n",
+      );
+      fs.writeFileSync(
+        path.join(wrapperDirectory, "config.js"),
         "export const withSentryConfig = (_config, _options) => ({ sentry: true });\n",
       );
       fs.writeFileSync(path.join(projectDirectory, "next.config.ts"), config);
